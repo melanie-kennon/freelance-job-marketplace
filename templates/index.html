@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+{% block content %}
+<div class="p-5 mb-4 bg-white rounded-3 shadow-sm">
+  <h1 class="display-6">Find freelance work. Hire freelance help.</h1>
+  <p class="lead">WorkBridge connects clients with freelancers. Post a job, get proposals, hire, and track work through milestones — all in one place.</p>
+  <p><span class="badge bg-warning text-dark">DEMO</span> Sample data only. Payments are simulated — no real money moves.</p>
+  <a class="btn btn-primary btn-lg" href="{{ url_for('job_list') }}">Browse Jobs</a>
+  <a class="btn btn-outline-secondary btn-lg" href="{{ url_for('freelancer_list') }}">Meet Freelancers</a>
+</div>
+
+<div class="row text-center mb-4">
+  <div class="col-md-3"><div class="card"><div class="card-body"><h3>{{ stats.jobs }}</h3><p class="text-muted mb-0">Jobs posted</p></div></div></div>
+  <div class="col-md-3"><div class="card"><div class="card-body"><h3>{{ stats.freelancers }}</h3><p class="text-muted mb-0">Freelancers</p></div></div></div>
+  <div class="col-md-3"><div class="card"><div class="card-body"><h3>{{ stats.contracts }}</h3><p class="text-muted mb-0">Contracts</p></div></div></div>
+  <div class="col-md-3"><div class="card"><div class="card-body"><h3>${{ "%.2f"|format(stats.value) }}</h3><p class="text-muted mb-0">Demo contract value</p></div></div></div>
+</div>
+
+<h2>Open Jobs</h2>
+<div class="row">
+  {% for job in featured %}
+  <div class="col-md-4 mb-3">
+    <div class="card h-100">
+      <div class="card-body">
+        <span class="badge bg-secondary">{{ job.category }}</span>
+        <h5 class="card-title mt-2">{{ job.title }}</h5>
+        <p class="card-text">{{ job.description[:120] }}...</p>
+        <p><strong>${{ "%.2f"|format(job.budget) }}</strong> · by {{ job.client_name }}</p>
+        <a href="{{ url_for('job_detail', job_id=job.id) }}" class="btn btn-sm btn-primary">View Job</a>
+      </div>
+    </div>
+  </div>
+  {% else %}
+  <p>No open jobs right now.</p>
+  {% endfor %}
+</div>
+
+<h3 class="mt-4">How it works</h3>
+<ol>
+  <li><strong>Client posts a job</strong> with a category and budget.</li>
+  <li><strong>Freelancers send proposals</strong> with a bid and cover letter.</li>
+  <li><strong>Client hires</strong> — a contract is created with milestones.</li>
+  <li><strong>Work moves through milestones:</strong> Funded → In Progress → Submitted → Approved → Paid (demo only).</li>
+  <li><strong>Both sides message</strong> inside the contract and leave a star review when done.</li>
+</ol>
+<p class="text-muted">Try it: log in as the demo client, freelancer, or admin from the Log in page.</p>
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Log in{% endblock %}
+{% block content %}
+<h1>Log in</h1>
+<p class="text-muted">Use one of the demo accounts — no sign-up needed.</p>
+<form method="post" class="card card-body" style="max-width: 480px;">
+  <div class="mb-3">
+    <label class="form-label">Email</label>
+    <input type="email" name="email" class="form-control" required placeholder="client@work.com">
+  </div>
+  <div class="mb-3">
+    <label class="form-label">Password</label>
+    <input type="password" name="password" class="form-control" required placeholder="client123">
+  </div>
+  <button class="btn btn-primary" type="submit">Log in</button>
+</form>
+
+<h3 class="mt-4">Demo logins</h3>
+<table class="table table-bordered bg-white" style="max-width: 560px;">
+  <thead><tr><th>Role</th><th>Email</th><th>Password</th></tr></thead>
+  <tbody>
+  {% for email, pw in demo_logins.items() %}
+  <tr><td>{{ email.split('@')[0] }}</td><td>{{ email }}</td><td>{{ pw }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Freelancers{% endblock %}
+{% block content %}
+<h1>Freelancers</h1>
+<p class="text-muted">Fictional demo profiles.</p>
+<div class="row">
+{% for f in freelancers %}
+<div class="col-md-4 mb-3">
+  <div class="card h-100"><div class="card-body">
+    <h5>{{ f.name }}</h5>
+    <p class="mb-1">{{ stars(f.rating) }} {{ "%.1f"|format(f.rating) }}/5</p>
+    <p class="mb-1"><strong>Skills:</strong> {{ f.skills }}</p>
+    <p class="mb-1">{{ f.bio }}</p>
+    <small class="text-muted">{{ f.email }} · {{ f.phone }}</small>
+  </div></div>
+</div>
+{% endfor %}
+</div>
+{% endblock %}

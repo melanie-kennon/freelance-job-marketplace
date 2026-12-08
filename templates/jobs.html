@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Browse Jobs{% endblock %}
+{% block content %}
+<h1>Browse Jobs</h1>
+<form method="get" class="card card-body mb-4">
+  <div class="row g-2">
+    <div class="col-md-4">
+      <input type="text" name="q" class="form-control" placeholder="Search keywords..." value="{{ q }}">
+    </div>
+    <div class="col-md-3">
+      <select name="category" class="form-select">
+        <option value="">All categories</option>
+        {% for c in categories %}
+        <option value="{{ c }}" {% if category == c %}selected{% endif %}>{{ c }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2">
+      <input type="number" name="min_budget" class="form-control" placeholder="Min $" value="{{ min_budget }}">
+    </div>
+    <div class="col-md-2">
+      <input type="number" name="max_budget" class="form-control" placeholder="Max $" value="{{ max_budget }}">
+    </div>
+    <div class="col-md-1">
+      <button class="btn btn-primary w-100" type="submit">Filter</button>
+    </div>
+  </div>
+</form>
+
+{% for job in jobs %}
+<div class="card mb-3">
+  <div class="card-body d-flex justify-content-between align-items-start">
+    <div>
+      <span class="badge bg-secondary">{{ job.category }}</span>
+      <span class="badge {% if job.status == 'Open' %}bg-success{% elif job.status == 'In Progress' %}bg-warning text-dark{% else %}bg-secondary{% endif %}">{{ job.status }}</span>
+      <h5 class="mt-2"><a href="{{ url_for('job_detail', job_id=job.id) }}">{{ job.title }}</a></h5>
+      <p class="mb-1">{{ job.description }}</p>
+      <small class="text-muted">Posted by {{ job.client_name }} · {{ job.created }}</small>
+    </div>
+    <div class="text-end">
+      <h5>${{ "%.2f"|format(job.budget) }}</h5>
+      <a href="{{ url_for('job_detail', job_id=job.id) }}" class="btn btn-sm btn-outline-primary">View</a>
+    </div>
+  </div>
+</div>
+{% else %}
+<p>No jobs match your filters. <a href="{{ url_for('job_list') }}">Clear filters</a></p>
+{% endfor %}
+{% endblock %}

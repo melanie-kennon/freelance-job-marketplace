@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Contract — {{ contract.job_title }}{% endblock %}
+{% block content %}
+<h1>{{ contract.job_title }}</h1>
+<p><strong>Client:</strong> {{ contract.client_name }} · <strong>Freelancer:</strong> {{ contract.freelancer_name }}</p>
+<p><strong>Contract total: ${{ "%.2f"|format(contract.total) }}</strong> · Status: <span class="badge bg-info text-dark">{{ contract.status }}</span></p>
+<p><span class="badge bg-warning text-dark">Demo — no payment taken</span></p>
+
+<h3>Milestones</h3>
+<p class="text-muted">Milestone flow: Funded → In Progress → Submitted → Approved → Paid (demo only).</p>
+<table class="table table-bordered bg-white">
+  <thead><tr><th>#</th><th>Milestone</th><th>Amount</th><th>Status</th><th></th></tr></thead>
+  <tbody>
+  {% for m in milestones %}
+  <tr>
+    <td>{{ loop.index }}</td>
+    <td>{{ m.title }}</td>
+    <td>${{ "%.2f"|format(m.amount) }}</td>
+    <td>
+      {% set idx = milestone_steps.index(m.status) %}
+      {% for s in milestone_steps %}
+        <span class="step-dot {% if loop.index0 <= idx %}step-done{% else %}step-next{% endif %}" title="{{ s }}">{{ loop.index }}</span>
+      {% endfor %}
+      <strong>{{ m.status }}</strong>
+    </td>
+    <td>
+      {% if m.status != 'Paid' %}
+      <form method="post" action="{{ url_for('advance_milestone', milestone_id=m.id) }}">
+        <button class="btn btn-sm btn-outline-success" type="submit">Advance to {{ milestone_steps[milestone_steps.index(m.status) + 1] }}</button>
+      </form>
+      {% else %}<span class="text-success">Done</span>{% endif %}
+    </td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+<h3>Messages</h3>
+<div class="card card-body bg-white mb-3">
+  {% for msg in messages %}
+  <p><strong>{{ msg.sender_name }}</strong> <small class="text-muted">{{ msg.created }}</small><br>{{ msg.body }}</p>
+  {% else %}<p class="text-muted">No messages yet.</p>{% endfor %}
+</div>
+<form method="post" action="{{ url_for('send_message', contract_id=contract.id) }}" class="mb-4">
+  <div class="input-group">
+    <input type="text" name="body" class="form-control" placeholder="Write a message..." required>
+    <button class="btn btn-primary" type="submit">Send</button>
+  </div>
+</form>
+
+<h3>Reviews</h3>
+{% for r in reviews %}
+<div class="card mb-2"><div class="card-body">
+  <strong>{{ r.reviewer_name }}</strong> {{ stars(r.rating) }} ({{ r.rating }}/5)
+  <p class="mb-0">{{ r.comment }}</p>
+</div></div>
+{% else %}<p class="text-muted">No reviews yet.</p>{% endfor %}
+<form method="post" action="{{ url_for('add_review', contract_id=contract.id) }}" class="card card-body mt-3" style="max-width: 560px;">
+  <h5>Leave a review</h5>
+  <div class="mb-2">
+    <label class="form-label">Rating</label>
+    <select name="rating" class="form-select">
+      <option value="5">★★★★★ (5)</option><option value="4">★★★★☆ (4)</option>
+      <option value="3">★★★☆☆ (3)</option><option value="2">★★☆☆☆ (2)</option>
+      <option value="1">★☆☆☆☆ (1)</option>
+    </select>
+  </div>
+  <div class="mb-2">
+    <label class="form-label">Comment</label>
+    <textarea name="comment" class="form-control" rows="2" required></textarea>
+  </div>
+  <button class="btn btn-primary" type="submit">Submit Review</button>
+</form>
+{% endblock %}

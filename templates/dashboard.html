@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h1>Dashboard</h1>
+<p>Welcome, <strong>{{ user.name }}</strong> ({{ user.role }}) — {{ user.email }}</p>
+
+<h3>My Contracts</h3>
+{% for c in my_contracts %}
+<div class="card mb-2"><div class="card-body d-flex justify-content-between">
+  <div><strong>{{ c.job_title }}</strong> <span class="badge bg-info text-dark">{{ c.status }}</span><br>
+  <small class="text-muted">Total ${{ "%.2f"|format(c.total) }}</small></div>
+  <a href="{{ url_for('contract_detail', contract_id=c.id) }}" class="btn btn-sm btn-primary">Open Contract</a>
+</div></div>
+{% else %}<p class="text-muted">No contracts yet.</p>{% endfor %}
+
+{% if user.role == 'client' or user.role == 'admin' %}
+<h3 class="mt-4">My Jobs</h3>
+{% for j in my_jobs %}
+<div class="card mb-2"><div class="card-body d-flex justify-content-between">
+  <div><strong>{{ j.title }}</strong> <span class="badge bg-secondary">{{ j.status }}</span><br>
+  <small class="text-muted">{{ j.category }} · ${{ "%.2f"|format(j.budget) }}</small></div>
+  <a href="{{ url_for('job_detail', job_id=j.id) }}" class="btn btn-sm btn-outline-primary">View</a>
+</div></div>
+{% else %}<p class="text-muted">No jobs posted yet. <a href="{{ url_for('post_job') }}">Post one</a>.</p>{% endfor %}
+{% endif %}
+
+{% if user.role == 'freelancer' or user.role == 'admin' %}
+<h3 class="mt-4">My Proposals</h3>
+{% for p in my_proposals %}
+<div class="card mb-2"><div class="card-body d-flex justify-content-between">
+  <div><strong>{{ p.job_title }}</strong> <span class="badge bg-secondary">{{ p.status }}</span><br>
+  <small class="text-muted">Bid ${{ "%.2f"|format(p.bid) }} — {{ p.cover_letter[:80] }}</small></div>
+  <a href="{{ url_for('job_detail', job_id=p.job_id) }}" class="btn btn-sm btn-outline-primary">View Job</a>
+</div></div>
+{% else %}<p class="text-muted">No proposals sent yet. <a href="{{ url_for('job_list') }}">Browse jobs</a>.</p>{% endfor %}
+{% endif %}
+{% endblock %}

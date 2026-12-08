@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}{{ job.title }}{% endblock %}
+{% block content %}
+<span class="badge bg-secondary">{{ job.category }}</span>
+<span class="badge {% if job.status == 'Open' %}bg-success{% elif job.status == 'In Progress' %}bg-warning text-dark{% else %}bg-secondary{% endif %}">{{ job.status }}</span>
+<h1 class="mt-2">{{ job.title }}</h1>
+<p class="lead">{{ job.description }}</p>
+<p><strong>Budget: ${{ "%.2f"|format(job.budget) }}</strong> · Posted by {{ job.client_name }} · {{ job.created }}</p>
+
+{% if user and user.role == 'freelancer' and job.status == 'Open' %}
+<a href="{{ url_for('propose', job_id=job.id) }}" class="btn btn-primary">Send a Proposal</a>
+{% endif %}
+{% if user and (user.role == 'client' or user.role == 'admin') and job.status == 'Open' %}
+<a href="{{ url_for('post_job') }}" class="btn btn-outline-secondary">Post a Similar Job</a>
+{% endif %}
+
+<h3 class="mt-4">Proposals ({{ proposals|length }})</h3>
+{% if user and (user.role in ('client', 'admin')) or user and user.id == job.client_id %}
+  {% for p in proposals %}
+  <div class="card mb-2">
+    <div class="card-body d-flex justify-content-between">
+      <div>
+        <strong>{{ p.freelancer_name }}</strong> {{ stars(p.freelancer_rating) }}
+        <span class="badge {% if p.status == 'Accepted' %}bg-success{% elif p.status == 'Declined' %}bg-danger{% else %}bg-secondary{% endif %}">{{ p.status }}</span>
+        <p class="mb-0">{{ p.cover_letter }}</p>
+      </div>
+      <div class="text-end">
+        <h5>${{ "%.2f"|format(p.bid) }}</h5>
+        {% if job.status == 'Open' and user and (user.id == job.client_id or user.role == 'admin') %}
+        <form method="post" action="{{ url_for('hire', proposal_id=p.id) }}" onsubmit="return confirm('Hire this freelancer? Demo only — no payment is taken.')">
+          <button class="btn btn-sm btn-success" type="submit">Hire — Demo, no payment taken</button>
+        </form>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  {% else %}
+  <p>No proposals yet.</p>
+  {% endfor %}
+{% else %}
+  <p class="text-muted">{{ proposals|length }} proposal(s) received. Log in as the client or admin to view them.</p>
+{% endif %}
+{% endblock %}

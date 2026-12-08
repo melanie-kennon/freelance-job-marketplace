@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Send a Proposal{% endblock %}
+{% block content %}
+<h1>Send a Proposal</h1>
+<p><strong>{{ job.title }}</strong> — {{ job.category }} · Budget ${{ "%.2f"|format(job.budget) }}</p>
+<p class="text-muted">{{ job.description }}</p>
+<form method="post" class="card card-body" style="max-width: 640px;">
+  <div class="mb-3">
+    <label class="form-label">Your bid (USD)</label>
+    <input type="number" name="bid" class="form-control" step="0.01" min="1" required placeholder="e.g. 450">
+  </div>
+  <div class="mb-3">
+    <label class="form-label">Cover letter</label>
+    <textarea name="cover_letter" class="form-control" rows="5" required placeholder="Why are you a good fit? What will you deliver, and when?"></textarea>
+  </div>
+  <button class="btn btn-primary" type="submit">Send Proposal</button>
+</form>
+{% endblock %}
